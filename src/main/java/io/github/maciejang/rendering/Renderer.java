@@ -83,18 +83,9 @@ public class Renderer {
                 int endY = (screenHeight / 2) - (wallHeight / 2);
 
 
-//                if(hitC){
-//                    g2d.setColor(Color.BLUE);
-//                    hitC = false;
-//                }else{
-//                    g2d.setColor(Color.RED);
-//                    hitC = true;
-//                }
-
                 g2d.setColor(hitColor);
 
-                g2d.setStroke(new BasicStroke(LINE_WIDTH));
-                g2d.drawLine(i, startY, i, endY);
+                g2d.fillRect(i,endY,LINE_WIDTH,wallHeight);
 
                 g2d.setColor(Color.WHITE);
 
