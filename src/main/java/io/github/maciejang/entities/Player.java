@@ -4,9 +4,7 @@ import io.github.maciejang.managers.KeyboardManager;
 
 import java.awt.*;
 
-public class Player extends Entity{
-    private float speed = 2;
-    private double rotation = 0;
+public class Player extends EntityLiving{
     private double FOV = 60;
 
     public void userInput(){
@@ -37,17 +35,7 @@ public class Player extends Entity{
         }
     }
 
-    public double getRotation() {
-        return rotation;
-    }
 
-    public void setRotation(double rotation) {
-        this.rotation = rotation;
-    }
-
-    public float getSpeed() {
-        return speed;
-    }
 
     @Override
     public void render(Graphics2D g2d) {

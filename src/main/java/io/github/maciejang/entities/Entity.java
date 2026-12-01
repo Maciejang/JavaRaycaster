@@ -3,8 +3,10 @@ package io.github.maciejang.entities;
 import java.awt.*;
 
 public abstract class Entity {
-    private float x,y;
-    private float width;
+    protected float x,y;
+    protected float width;
+    protected double rotation = 0;
+
 
     public Entity(){
         x = 0;
@@ -19,6 +21,14 @@ public abstract class Entity {
     }
 
     public abstract void render(Graphics2D g2d);
+
+    public double getRotation() {
+        return rotation;
+    }
+
+    public void setRotation(double rotation) {
+        this.rotation = rotation;
+    }
 
     public float getX() {
         return x;

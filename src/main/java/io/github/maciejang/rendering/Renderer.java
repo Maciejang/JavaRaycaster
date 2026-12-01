@@ -3,17 +3,28 @@ package io.github.maciejang.rendering;
 import io.github.maciejang.entities.Player;
 import io.github.maciejang.game.GameState;
 import io.github.maciejang.managers.TextureManager;
+import io.github.maciejang.mapObjects.MapObject;
 import io.github.maciejang.mapObjects.Wall;
 
 import java.awt.*;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
+import java.util.HashMap;
 
 public class Renderer {
 
     private final int MAX_DISTANCE = 1000;
     private final double STEP = 2.0;
     private final int LINE_WIDTH = 10;
+
+    private void addParams(MapObject o, HashMap<String,Double> map){
+        if(o instanceof Wall){
+            Wall w = (Wall) o;
+            map.put("visualHeight", (double) w.getVisualHeight());
+        }else{
+            map.put("null",0.0);
+        }
+    }
 
     private Color shadeRay(Color clr, double distance) {
         double factor = Math.max(0.0, 1.0 - (distance / (MAX_DISTANCE )));
@@ -39,13 +50,14 @@ public class Renderer {
         int hitStreak = 0;
 
         boolean hitC = false;
+        HashMap<String,Double> params = new HashMap<>();
         for(int i=0; i < screenWidth;i+=LINE_WIDTH){
             double rayAngle = (player.getRotation() - (FOV/2) + ((double)i/(screenWidth)) * FOV);
 
             double distance = 0;
             boolean hit = false;
             Color hitColor = Color.black;
-            int visualHeight = 0;
+
 
             g2d.setColor(Color.WHITE);
 
@@ -56,7 +68,7 @@ public class Renderer {
                 int rayX = (int) (player.getX() + distance * Math.cos(rayAngle));
                 int rayY = (int) (player.getY() + distance * Math.sin(rayAngle));
 
-                for(Wall w : gameState.getWalls()){
+                for(MapObject w : gameState.getMapObjects()){
 
                     if(w.getX() <= rayX && rayX <= w.getX() + w.getWidth() &&
                             w.getY() <= rayY && rayY <= w.getY() + w.getHeight()) {
@@ -64,7 +76,7 @@ public class Renderer {
 
                         hitColor = shadeRay(w.getColor(),distance);
 
-                        visualHeight = w.getVisualHeight();
+                        addParams(w,params);
                         break;
                     }
                 }
@@ -74,9 +86,11 @@ public class Renderer {
 
 
             if(hit){
+                hitStreak++;
+
+                int visualHeight = params.getOrDefault("visualHeight", 10.0).intValue();
                 double correctedDistance = distance * Math.cos(rayAngle-player.getRotation());
                 if (correctedDistance < 1) correctedDistance = 1;
-                hitStreak++;
                 double projPlaneDist = (screenWidth/2.0) / Math.tan(FOV/2.0);
                 int wallHeight = (int) (visualHeight * projPlaneDist / correctedDistance);
                 int startY = (screenHeight / 2) + (wallHeight / 2);
