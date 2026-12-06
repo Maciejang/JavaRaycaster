@@ -6,6 +6,7 @@ public abstract class MapObject {
     protected float width = 50,height = 50;
     protected float x=0,y=0;
     protected Color color = new Color(0,0,255);
+    protected int textureID = 0;
 
     public float getWidth() {
         return width;
@@ -45,5 +46,13 @@ public abstract class MapObject {
 
     public void setY(int y) {
         this.y = y;
+    }
+
+    public int getTextureID(){
+        return textureID;
+    }
+
+    public void setTextureID(){
+        this.textureID = textureID;
     }
 }

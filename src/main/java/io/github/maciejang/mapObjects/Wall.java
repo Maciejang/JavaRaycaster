@@ -9,12 +9,13 @@ public class Wall extends MapObject{
 
     }
 
-    public Wall(float x, float y, float width, float height, int visualHeight){
+    public Wall(float x, float y, float width, float height, int visualHeight, int textureID){
         this.x = x;
         this.y = y;
         this.width = width;
         this.height = height;
         this.visualHeight = visualHeight;
+        this.textureID = textureID;
     }
 
 

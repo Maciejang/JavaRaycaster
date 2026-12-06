@@ -18,9 +18,9 @@ public class GameState {
     public GameState(){
         player = new Player();
         entities.add(player);
-        mapObjects.add(new Wall(50,50,50,50,50));
+        mapObjects.add(new Wall(50,50,50,50,50,1));
 
-        mapObjects.add(new Wall(-30,-30,30,30,150));
+        mapObjects.add(new Wall(-30,-30,30,30,150,1));
 
         for (int i = 0; i < 500; i+=50) {
 
@@ -28,7 +28,7 @@ public class GameState {
             int yt = (int) (i * Math.sin(Math.toRadians(i)));
 
 
-            mapObjects.add(new Wall(xt,yt,50,50,50));
+            mapObjects.add(new Wall(xt,yt,50,50,50,1));
         }
 
     }

@@ -5,10 +5,13 @@ import io.github.maciejang.game.GameState;
 import io.github.maciejang.managers.TextureManager;
 import io.github.maciejang.mapObjects.MapObject;
 import io.github.maciejang.mapObjects.Wall;
+import org.w3c.dom.Text;
 
 import java.awt.*;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 
 public class Renderer {
@@ -36,8 +39,6 @@ public class Renderer {
     public void render(Graphics2D g2d, GameState gameState, int screenWidth, int screenHeight){
 
         Player player = gameState.getPlayer();
-        double FOV = Math.toRadians(player.getFOV());
-
         int[] groundSky = gameState.getGroundSkyID();
 
         g2d.setColor(new Color(0,170,255));
@@ -52,7 +53,7 @@ public class Renderer {
         boolean hitC = false;
         HashMap<String,Double> params = new HashMap<>();
         for(int i=0; i < screenWidth;i+=LINE_WIDTH){
-            double rayAngle = (player.getRotation() - (FOV/2) + ((double)i/(screenWidth)) * FOV);
+            double rayAngle = (player.getRotation() - (player.getFOVRad()/2) + ((double)i/(screenWidth)) * player.getFOVRad());
 
             double distance = 0;
             boolean hit = false;
@@ -77,6 +78,13 @@ public class Renderer {
                         hitColor = shadeRay(w.getColor(),distance);
 
                         addParams(w,params);
+                        params.put("distance", distance);
+                        params.put("rayAngle", rayAngle);
+                        params.put("screenWidth", (double) screenWidth);
+                        params.put("screenHeight", (double) screenHeight);
+                        params.put("i", (double) i);
+
+
                         break;
                     }
                 }
@@ -87,22 +95,7 @@ public class Renderer {
 
             if(hit){
                 hitStreak++;
-
-                int visualHeight = params.getOrDefault("visualHeight", 10.0).intValue();
-                double correctedDistance = distance * Math.cos(rayAngle-player.getRotation());
-                if (correctedDistance < 1) correctedDistance = 1;
-                double projPlaneDist = (screenWidth/2.0) / Math.tan(FOV/2.0);
-                int wallHeight = (int) (visualHeight * projPlaneDist / correctedDistance);
-                int startY = (screenHeight / 2) + (wallHeight / 2);
-                int endY = (screenHeight / 2) - (wallHeight / 2);
-
-
-                g2d.setColor(hitColor);
-
-                g2d.fillRect(i,endY,LINE_WIDTH,wallHeight);
-
-                g2d.setColor(Color.WHITE);
-
+                renderLine(g2d,params,player,hitColor, hitStreak);
                 hitCount++;
             }else{
                 hitStreak = 0;
@@ -112,5 +105,47 @@ public class Renderer {
         g2d.drawString("Lines per render: " + hitCount, 20,20);
 
 
+    }
+    
+    private void renderLine(Graphics2D g2d,HashMap<String,Double> params, Player player, Color hitColor, int hitStreak){
+        int visualHeight = params.getOrDefault("visualHeight", 10.0).intValue();
+        double distance = params.getOrDefault("distance", 10.0);
+        double rayAngle = params.getOrDefault("rayAngle",10.0);
+        int screenWidth = params.getOrDefault("screenWidth",10.0).intValue();
+        int screenHeight = params.getOrDefault("screenHeight", 10.0).intValue();
+        int i = params.getOrDefault("i", 10.0).intValue();
+        int textureID = 1;
+
+        BufferedImage texture = TextureManager.getTexture(textureID);
+
+        double correctedDistance = distance * Math.cos(rayAngle-player.getRotation());
+        if (correctedDistance < 1) correctedDistance = 1;
+
+        double projPlaneDist = (screenWidth/2.0) / Math.tan(player.getFOVRad()/2.0);
+        int wallHeight = (int) (visualHeight * projPlaneDist / correctedDistance);
+        int endY =  ((screenHeight / 2) - (wallHeight / 2));
+
+
+
+        g2d.setColor(hitColor);
+
+        int index = 0;
+        while(hitStreak > 31){
+            hitStreak -= 32;
+        }
+        int currentHeight = wallHeight;
+        int[] pixelColumn = TextureManager.get2DPixelColumn(texture,hitStreak);
+        while(currentHeight > 0){
+            if(index >= pixelColumn.length ){
+                index = 0;
+            }
+            currentHeight -= LINE_WIDTH;
+
+            g2d.setColor(new Color(pixelColumn[index]));
+            g2d.fillRect(i,endY+currentHeight,LINE_WIDTH,LINE_WIDTH);
+            index++;
+        }
+
+        g2d.setColor(Color.WHITE);
     }
 }

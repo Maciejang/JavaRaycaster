@@ -46,6 +46,10 @@ public class Player extends EntityLiving{
         return FOV;
     }
 
+    public double getFOVRad(){
+        return Math.toRadians(FOV);
+    }
+
     public void setFOV(double FOV) {
         this.FOV = FOV;
     }

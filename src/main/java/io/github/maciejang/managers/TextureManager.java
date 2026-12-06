@@ -31,4 +31,15 @@ public class TextureManager {
         return null;
     }
 
+    public static int[] get2DPixelColumn(BufferedImage sampleImage, int column) {
+        int height = sampleImage.getHeight();
+        int[] result = new int[height];
+
+        for(int row = 0; row<height;row++){
+            result[row] = sampleImage.getRGB(column,row);
+        }
+
+        return result;
+    }
+
 }
